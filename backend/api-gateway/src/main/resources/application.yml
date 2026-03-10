@@ -1,0 +1,46 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/vermeg-sirh}
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+      routes:
+        - id: employee-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/auth/**,/api/employees/**,/api/leaves/**,/api/documents/**,/api/messages/**,/api/news/**,/api/notifications/**,/api/stats/**,/api/hr-admins/**,/api/departments/**,/api/users/**,/api/contract-types/**,/api/team/**
+        - id: recruitment-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/recruitment/**,/api/public/jobs/**,/api/jobs/**,/api/applications/**,/api/interviews/**
+        - id: approval-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/approvals/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
